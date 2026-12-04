@@ -81,8 +81,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-mona), system-ui, -apple-system, "Malgun Gothic", sans-serif;
-  --font-mono: var(--font-mona), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-line-seed), system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-line-seed), ui-monospace, SFMono-Regular, Menlo, monospace;
   --shadow-float: var(--float);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

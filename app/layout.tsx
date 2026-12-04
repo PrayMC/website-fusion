@@ -5,12 +5,12 @@ import { THEME_COLORS, THEME_KEY } from '@/lib/theme';
 import { SERVER_NAME } from '@/lib/utils';
 import './globals.css';
 
-// Mona12 (https://monadabxy.com/fonts/mona, release 2026.10.09, OFL, app/fonts/LICENSE): one pixel font for Latin,
-// Hangul and the Chinese locale, picking regional glyphs by <html lang>. ~1.3MB a weight, so not preloaded
-const mona = localFont({
-  src: [{ path: './fonts/Mona12.woff2', weight: '400' }, { path: './fonts/Mona12-Bold.woff2', weight: '700' }],
+// LINE Seed Sans KR (https://seed.line.me, release 2023.09.06, OFL, app/fonts/LICENSE): Latin and Hangul; the Chinese
+// locale falls back to the system font. ~0.5MB a weight, so not preloaded
+const lineSeed = localFont({
+  src: [{ path: './fonts/LINESeedKR-Rg.woff2', weight: '400' }, { path: './fonts/LINESeedKR-Bd.woff2', weight: '700' }],
   preload: false,
-  variable: '--font-mona',
+  variable: '--font-line-seed',
 });
 
 export const metadata: Metadata = { title: `${SERVER_NAME} Leaderboard` };
@@ -24,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await currentLang();
 
   return (
-    <html lang={lang} className={mona.variable} suppressHydrationWarning>
+    <html lang={lang} className={lineSeed.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
