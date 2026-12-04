@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeftIcon, ChevronRightIcon, GlobeIcon, Loader2Icon, ShieldPlusIcon } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, GlobeIcon, LoaderCircleIcon, ShieldPlusIcon } from 'lucide-react';
 import Link, { useLinkStatus } from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import ItemIcon, { KIT_POTION } from '@/components/ItemIcon';
@@ -18,7 +18,7 @@ const glide = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce
  */
 function TabIcon({ icon }: { icon: React.ReactNode }) {
   const { pending } = useLinkStatus();
-  return pending ? <Loader2Icon className="animate-spin" data-pending /> : icon;
+  return pending ? <LoaderCircleIcon className="animate-spin" data-pending /> : icon;
 }
 
 /** One row of kit tabs that scrolls sideways; < > page through it and switch off at either end. */
