@@ -1,6 +1,6 @@
 import { getMatch } from '@/lib/api';
-import { signed } from '@/lib/i18n';
-import { BORDER, card, LOSS, MUTED, PANEL, Pill, WIN } from '@/lib/og';
+import { matchSize, signed, winnersFirst } from '@/lib/i18n';
+import { BORDER, card, drawable, LOSS, MUTED, PANEL, Pill, WIN } from '@/lib/og';
 import type { MatchPlayer } from '@/lib/types';
 
 // as many players a side as fit the card
@@ -15,13 +15,16 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     return new Response(null, { status: 404 });
   }
 
-  const size = match.teams.length > 2
-    ? `${match.teams.reduce((n, team) => n + team.players.length, 0)}-player FFA`
-    : `${match.teams[0]?.players.length ?? 0}v${match.teams[1]?.players.length ?? 0}`;
-  // winners first; an FFA shows the winner against everyone else
+  const count = matchSize(match.teams);
+  const size = 'ffa' in count ? `${count.ffa}-player FFA` : `${count.a}v${count.b}`;
+  // winners first; an FFA shows the winner against everyone else, or everyone in one box when nobody won (time limit)
   const sides = match.teams.length > 2
-    ? [match.teams.filter(team => team.won), match.teams.filter(team => !team.won)].map(group => ({ won: group[0]?.won ?? null, players: group.flatMap(team => team.players) }))
-    : [...match.teams].sort((a, b) => Number(b.won) - Number(a.won));
+    ? [match.teams.filter(team => team.won), match.teams.filter(team => !team.won)]
+      .map(group => ({ won: group[0]?.won ?? null, players: group.flatMap(team => team.players) }))
+      .filter(side => side.players.length)
+    : winnersFirst(match.teams);
+  // the card's font draws Latin only: a kit or arena named in another script would come out as boxes
+  const kit = match.hct ? 'HCT' : drawable(match.kit.name) ? match.kit.name : 'Match';
   const result = (won: boolean | null) => (won === null ? ['Draw', MUTED] : won ? ['Victory', WIN] : ['Defeat', LOSS]);
 
   const player = (p: MatchPlayer) => {
@@ -39,11 +42,11 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 
   return card('match',
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 22 }}>
-      <div style={{ fontSize: 68, letterSpacing: -2, lineHeight: 1 }}>{`${match.hct ? 'HCT' : match.kit.name} ${size}`}</div>
+      <div style={{ fontSize: 68, letterSpacing: -2, lineHeight: 1 }}>{`${kit} ${size}`}</div>
       <div style={{ display: 'flex', gap: 14 }}>
         <Pill>{`#${match.id.toUpperCase()}`}</Pill>
         <Pill>{`${Math.floor(match.duration / 60)}m ${match.duration % 60}s`}</Pill>
-        {match.arena && <Pill>{match.arena}</Pill>}
+        {match.arena && drawable(match.arena) && <Pill>{match.arena}</Pill>}
       </div>
       <div style={{ display: 'flex', gap: 24, marginTop: 6 }}>
         {sides.slice(0, 2).map((side, index) => {

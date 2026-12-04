@@ -1,11 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import ItemIcon from '@/components/ItemIcon';
-import { ShieldPlusIcon } from 'lucide-react';
 import { formatDate, formatNumber, signed, t, type Lang } from '@/lib/i18n';
 import type { EloBoard } from '@/lib/types';
-import { cn } from '@/lib/utils';
 
 const HEIGHT = 160;
 // the y-axis numbers on the left, the current Elo on the right (a 4-5 digit number either way), the dates below;
@@ -20,11 +17,10 @@ function step(range: number) {
 }
 
 /**
- * A player's Elo over their matches, one board at a time. It steps by match, not by day (dates in the tooltip and at
+ * A player's Elo over their matches on one board (a kit, or HCT). It steps by match, not by day (dates in the tooltip and at
  * the ends); hover or touch shows each, and a hidden table gives screen readers every point.
  */
-export default function EloChart({ boards, lang }: { boards: EloBoard[]; lang: Lang }) {
-  const [boardId, setBoardId] = useState(boards[0]?.id);
+export default function EloChart({ board, lang }: { board: EloBoard; lang: Lang }) {
   const [hover, setHover] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
   const box = useRef<HTMLDivElement>(null);
@@ -37,9 +33,6 @@ export default function EloChart({ boards, lang }: { boards: EloBoard[]; lang: L
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  const board = boards.find(b => b.id === boardId) ?? boards[0];
-  if (!board) return null;
 
   const points = board.points;
   const elos = points.map(p => p.elo);
@@ -68,24 +61,6 @@ export default function EloChart({ boards, lang }: { boards: EloBoard[]; lang: L
 
   return (
     <div className="grid gap-3">
-      {boards.length > 1 && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t(lang, 'kits')}>
-          {boards.map(b => (
-            <button
-              key={b.id}
-              type="button"
-              aria-pressed={b.id === board.id}
-              onClick={() => { setBoardId(b.id); setHover(null); }}
-              className={cn('flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
-                b.id === board.id ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent')}
-            >
-              {b.id === 'HCT' ? <ShieldPlusIcon className="size-3.5" /> : <ItemIcon id={b.icon} className="size-3.5" />}
-              {b.name}
-            </button>
-          ))}
-        </div>
-      )}
-
       <div
         ref={box}
         // the svg is absolute, so its measured width never props the box (and the grid around it) open: a box that

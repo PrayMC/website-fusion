@@ -23,7 +23,7 @@ export const WIN = '#3fcf80';
 export const LOSS = '#ff6a5f';
 
 // text Geist can draw; a server name in Hangul would come out as boxes
-const drawable = (text: string) => /^[\x20-\x7e]+$/.test(text);
+export const drawable = (text: string) => /^[\x20-\x7e]+$/.test(text);
 const ADDRESS = process.env.NEXT_PUBLIC_SERVER_ADDRESS ?? '';
 
 // public/logo.svg (and app/icon.svg, the tab icon), inline: the card is drawn on the server, which has no page to load it from

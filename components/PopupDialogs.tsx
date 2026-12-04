@@ -10,7 +10,7 @@ import VerifiedBadge from '@/components/VerifiedBadge';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { load, peek, type Loaded } from '@/lib/answers';
-import { formatDate, formatNumber, signed, t, winRate, type Lang } from '@/lib/i18n';
+import { formatDate, formatNumber, kd, matchSize, signed, t, winnersFirst, winRate, type Lang } from '@/lib/i18n';
 import { bodyImage, headImage, UUID } from '@/lib/images';
 import { hashOf, type Open } from '@/lib/popup-hash';
 import type { EloBoard, Item, MatchDetail, MatchSummary, Profile } from '@/lib/types';
@@ -84,6 +84,11 @@ function ago(lang: Lang, at: number) {
   return t(lang, 'daysAgo', { n: Math.floor(minutes / 1440) });
 }
 
+function sizeLabel(lang: Lang, teams: MatchDetail['teams']) {
+  const size = matchSize(teams);
+  return 'ffa' in size ? t(lang, 'ffa', { n: size.ffa }) : t(lang, 'teamSize', size);
+}
+
 const duration = (lang: Lang, seconds: number) => t(lang, 'duration', { m: Math.floor(seconds / 60), s: seconds % 60 });
 
 // ---- profile ----
@@ -147,7 +152,7 @@ function ProfileBody({ profile, matches, elo, player, lang }: {
         </button>
         {open && (
           <div className="border-t px-3 py-3">
-            {board ? <EloChart boards={[board]} lang={lang} />
+            {board ? <EloChart board={board} lang={lang} />
               : <p className="text-sm text-muted-foreground">{t(lang, elo.status === 'loading' ? 'loading' : elo.status === 'ready' ? 'noEloHistory' : 'matchesFailed')}</p>}
           </div>
         )}
@@ -183,7 +188,7 @@ function ProfileBody({ profile, matches, elo, player, lang }: {
           {stat(formatNumber(lang, g.wins), t(lang, 'wins'))}
           {stat(formatNumber(lang, g.losses), t(lang, 'losses'))}
           {stat(`${winRate(g.wins, g.losses)}%`, t(lang, 'winRateLabel'))}
-          {stat((g.kills / Math.max(g.deaths, 1)).toFixed(2), t(lang, 'kd'))}
+          {stat(kd(g.kills, g.deaths), t(lang, 'kd'))}
         </div>
 
         <section>
@@ -250,9 +255,7 @@ function MatchPopup({ id, onCloseAutoFocus, lang }: { id: string; onCloseAutoFoc
             <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted"><ItemIcon id={ready.kit.icon} color={KIT_POTION} className="size-7" /></span>
             <div className="grid gap-2">
               <DialogTitle className="tracking-[-0.4px]">
-                {ready.hct ? 'HCT' : ready.kit.name} {ready.teams.length > 2
-                  ? t(lang, 'ffa', { n: ready.teams.reduce((n, team) => n + team.players.length, 0) })
-                  : t(lang, 'teamSize', { a: ready.teams[0]?.players.length ?? 0, b: ready.teams[1]?.players.length ?? 0 })}
+                {ready.hct ? 'HCT' : ready.kit.name} {sizeLabel(lang, ready.teams)}
               </DialogTitle>
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary" className="font-mono uppercase" translate="no">#{ready.id}</Badge>
@@ -274,7 +277,7 @@ function MatchPopup({ id, onCloseAutoFocus, lang }: { id: string; onCloseAutoFoc
 }
 
 function MatchBody({ match, lang }: { match: MatchDetail; lang: Lang }) {
-  const teams = match.teams.map((team, index) => ({ ...team, index })).sort((a, b) => Number(b.won) - Number(a.won)); // winners first
+  const teams = winnersFirst(match.teams.map((team, index) => ({ ...team, index })));
   const [selected, setSelected] = useState(teams[0]?.players[0]?.uuid);
   const shown = match.teams.flatMap(team => team.players).find(p => p.uuid === selected);
 

@@ -1,6 +1,6 @@
 import VerifiedBadge from '@/components/VerifiedBadge';
 import { getProfile } from '@/lib/api';
-import { winRate } from '@/lib/i18n';
+import { kd, winRate } from '@/lib/i18n';
 import { UUID } from '@/lib/images';
 import { card, LOSS, MUTED, WIN, number, Pill, Stat, TIER_COLORS, tierName } from '@/lib/og';
 
@@ -38,7 +38,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ uuid: stri
         <div style={{ display: 'flex', gap: 16, marginTop: 14 }}>
           <Stat label="Elo" value={number(g.elo)} />
           <Stat label="Win rate" value={`${winRate(g.wins, g.losses)}%`} sub={`${number(g.wins)}W ${number(g.losses)}L`} />
-          <Stat label="K/D" value={(g.kills / Math.max(g.deaths, 1)).toFixed(2)} />
+          <Stat label="K/D" value={kd(g.kills, g.deaths)} />
         </div>
       </div>
     </div>,

@@ -23,6 +23,18 @@ export function t(lang: Lang, key: string, vars: Record<string, string | number>
 /** Wins as a whole percent of the games played, 0 before the first. */
 export const winRate = (wins: number, losses: number) => (wins + losses ? Math.round((wins / (wins + losses)) * 100) : 0);
 
+/** Kills per death to two places; no deaths counts as one. */
+export const kd = (kills: number, deaths: number) => (kills / Math.max(deaths, 1)).toFixed(2);
+
+/** Teams with the winners first, the rest in their order, as the popup and the card list them. */
+export const winnersFirst = <T extends { won: boolean | null }>(teams: T[]) => [...teams].sort((a, b) => Number(b.won) - Number(a.won));
+
+/** A match's size: every player of a party FFA (3+ teams), else each side's count. */
+export const matchSize = (teams: { players: unknown[] }[]): { ffa: number } | { a: number; b: number } =>
+  teams.length > 2
+    ? { ffa: teams.reduce((n, team) => n + team.players.length, 0) }
+    : { a: teams[0]?.players.length ?? 0, b: teams[1]?.players.length ?? 0 };
+
 /** An Elo change with its sign, a real minus for a loss: +12, −7. */
 export const signed = (change: number) => `${change >= 0 ? '+' : '−'}${Math.abs(change)}`;
 
