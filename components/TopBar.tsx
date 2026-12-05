@@ -1,22 +1,26 @@
 'use client';
 
-import { MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
+import { BookOpenIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon, TrophyIcon } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import ItemIcon, { KIT_POTION } from '@/components/ItemIcon';
 import LangButton from '@/components/LangButton';
 import { useEffect, useRef, useState } from 'react';
 import { openPopups } from '@/lib/popup-hash';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { headImage } from '@/lib/images';
 import { formatNumber, t, type Lang } from '@/lib/i18n';
 import { THEME_COLORS, THEME_KEY } from '@/lib/theme';
 import type { MatchDetail, SearchHit } from '@/lib/types';
-import { SERVER_NAME } from '@/lib/utils';
+import { cn, SERVER_NAME } from '@/lib/utils';
 
 export default function TopBar({ lang }: { lang: Lang }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <NavMenu lang={lang} />
         {/* back to the top of this board, keeping its kit and page */}
         <button
           type="button"
@@ -39,6 +43,51 @@ export default function TopBar({ lang }: { lang: Lang }) {
         <Search lang={lang} />
       </div>
     </header>
+  );
+}
+
+const PAGES = [
+  { href: '/', label: 'ranking', icon: TrophyIcon },
+  { href: '/docs', label: 'rules', icon: BookOpenIcon },
+] as const;
+
+/** The menu button and the panel it slides in from the left, to move between the board and the rules. */
+function NavMenu({ lang }: { lang: Lang }) {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+
+  return (
+    <>
+      <Button variant="ghost" size="icon-sm" className="-mr-2 text-muted-foreground" aria-label={t(lang, 'menu')} title={t(lang, 'menu')} onClick={() => setOpen(true)}>
+        <MenuIcon />
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          className="top-0 left-0 h-dvh max-w-72 translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0 p-4 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-left data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-left sm:max-w-72"
+          closeLabel={t(lang, 'closeMenu')}
+          aria-describedby={undefined}
+        >
+          <DialogTitle className="px-2 py-1.5">{SERVER_NAME}</DialogTitle>
+          <nav className="grid gap-1">
+            {PAGES.map(({ href, label, icon: Icon }) => {
+              const current = href === '/' ? path === '/' : path.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={current ? 'page' : undefined}
+                  className={cn('flex items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-accent', current && 'bg-accent font-medium')}
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon className="size-4 text-muted-foreground" />
+                  {t(lang, label)}
+                </Link>
+              );
+            })}
+          </nav>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
