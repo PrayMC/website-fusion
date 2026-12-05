@@ -20,6 +20,7 @@
   "darkMode": "다크 모드",
   "language": "언어",
   "toTop": "맨 위로",
+  "rules": "규칙",
   "banned": "밴됨",
   "bannedFromServer": "서버에서 차단됨",
   "verified": "인증된 플레이어",

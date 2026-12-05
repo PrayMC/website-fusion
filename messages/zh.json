@@ -20,6 +20,7 @@
   "darkMode": "深色模式",
   "language": "语言",
   "toTop": "回到顶部",
+  "rules": "规则",
   "banned": "已封禁",
   "bannedFromServer": "已被服务器封禁",
   "verified": "认证玩家",
