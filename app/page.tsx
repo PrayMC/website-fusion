@@ -242,8 +242,8 @@ function Pager({ board, lang }: { board: Leaderboard; lang: Lang }) {
         {arrow(page - 1, t(lang, 'prevPage'), <ChevronLeftIcon />)}
         {pageWindow(page, pages).map((n, i) => (
           <PaginationItem key={n ?? `gap-${i}`}>
-            {/* the label keeps the link's name while its number is a spinner */}
-            {n === null ? <PaginationEllipsis /> : <PaginationLink href={href(kit, n)} isActive={n === page} aria-label={String(n)} prefetch={false}><PendingIcon icon={n} /></PaginationLink>}
+            {/* the label keeps the link's name while its number is a spinner; this page's own link loads nothing to wait for */}
+            {n === null ? <PaginationEllipsis /> : <PaginationLink href={href(kit, n)} isActive={n === page} aria-label={String(n)} prefetch={false}>{n === page ? n : <PendingIcon icon={n} />}</PaginationLink>}
           </PaginationItem>
         ))}
         {arrow(page + 1, t(lang, 'nextPage'), <ChevronRightIcon />)}

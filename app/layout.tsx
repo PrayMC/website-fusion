@@ -20,12 +20,14 @@ const lineSeed = localFont({
  */
 export async function generateMetadata(): Promise<Metadata> {
   const head = await headers();
-  // the first of each: a chain of proxies lists theirs ("https,http"); a Host no URL can be made of leaves the card's
-  // address relative rather than failing the page
+  // the first of each: a chain of proxies lists theirs ("https,http"). Without a base (a Host no URL can be made of,
+  // a protocol other than http or https) Next makes the cards' addresses from its own: Vercel's production address,
+  // else localhost
   const first = (name: string) => head.get(name)?.split(',')[0].trim();
+  const protocol = first('x-forwarded-proto') || 'http';
   let base: URL | undefined;
   try {
-    base = new URL(`${first('x-forwarded-proto') || 'http'}://${first('x-forwarded-host') || head.get('host')}`);
+    if (/^https?$/.test(protocol)) base = new URL(`${protocol}://${first('x-forwarded-host') || head.get('host')}`);
   } catch {}
   return { title: SERVER_NAME, metadataBase: base };
 }
