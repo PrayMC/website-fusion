@@ -21,8 +21,8 @@ const missing = (maxAge: number) => new Response(null, { status: 404, headers: {
 export function pictures({ askBackend, fetchPicture: fetchAny }: PictureSources) {
   // a 200 that isn't a picture (a host's challenge page) fails as a host that's down does; one without a type is taken
   // for a PNG, as the answers below take it.
-  // shortcut: this only guards the answer; that 200 still sits in Next's data cache (app/img/[...path]/route.ts
-  // revalidate) until it runs out, check the type in the route's fetch if hosts start answering that way
+  // shortcut: that 200 stays in Next's data cache (app/img/[...path]/route.ts revalidate), answered 302/502 until it
+  // runs out, fix it if a host really starts answering that way
   async function fetchPicture(url: string, maxAge: number) {
     const res = await fetchAny(url, maxAge);
     const type = res.headers.get('content-type') ?? 'image/png';
