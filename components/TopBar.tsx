@@ -8,7 +8,7 @@ import LangButton from '@/components/LangButton';
 import { useEffect, useRef, useState } from 'react';
 import { openPopups } from '@/lib/popup-hash';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle, DIALOG_LEFT } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DIALOG_LEFT } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { headImage } from '@/lib/images';
 import { formatNumber, t, type Lang } from '@/lib/i18n';
@@ -70,38 +70,38 @@ function NavMenu({ lang }: { lang: Lang }) {
   const path = usePathname();
 
   return (
-    <>
-      <Button variant="ghost" size="icon-sm" className="-mr-2 text-muted-foreground" aria-label={t(lang, 'menu')} title={t(lang, 'menu')} onClick={() => setOpen(true)}>
-        <MenuIcon />
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          className={cn(DIALOG_LEFT, 'overflow-y-auto')}
-          closeLabel={t(lang, 'closeMenu')}
-          aria-describedby={undefined}
-        >
-          {/* the panel's name for screen readers; the links say the rest */}
-          <DialogTitle className="sr-only">{t(lang, 'menu')}</DialogTitle>
-          <nav className="grid gap-1">
-            {PAGES.map(({ href, label, icon: Icon }) => {
-              const current = href === '/' ? path === '/' : path.startsWith(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={current ? 'page' : undefined}
-                  className={cn('flex items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-accent', current && 'bg-accent font-medium')}
-                  onClick={() => setOpen(false)}
-                >
-                  <Icon className="size-4 text-muted-foreground" />
-                  {t(lang, label)}
-                </Link>
-              );
-            })}
-          </nav>
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="icon-sm" className="-mr-2 text-muted-foreground" aria-label={t(lang, 'menu')} title={t(lang, 'menu')}>
+          <MenuIcon />
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        className={cn(DIALOG_LEFT, 'overflow-y-auto')}
+        closeLabel={t(lang, 'closeMenu')}
+        aria-describedby={undefined}
+      >
+        {/* the panel's name for screen readers; the links say the rest */}
+        <DialogTitle className="sr-only">{t(lang, 'menu')}</DialogTitle>
+        <nav className="grid gap-1">
+          {PAGES.map(({ href, label, icon: Icon }) => {
+            const current = href === '/' ? path === '/' : path.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? 'page' : undefined}
+                className={cn('flex items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-accent', current && 'bg-accent font-medium')}
+                onClick={() => setOpen(false)}
+              >
+                <Icon className="size-4 text-muted-foreground" />
+                {t(lang, label)}
+              </Link>
+            );
+          })}
+        </nav>
+      </DialogContent>
+    </Dialog>
   );
 }
 

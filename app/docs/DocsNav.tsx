@@ -4,7 +4,7 @@ import { ChevronRightIcon, ListIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogTitle, DIALOG_LEFT } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DIALOG_LEFT } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { DOCS, type Doc } from './pages';
 
@@ -58,18 +58,18 @@ export default function DocsNav({ label, closeLabel }: { label: string; closeLab
       <nav className="hidden md:sticky md:top-20 md:block md:max-h-[calc(100dvh-6rem)] md:self-start md:overflow-y-auto md:border-r md:pr-4" aria-label={label}>
         <Tree path={path} />
       </nav>
-      <button
-        type="button"
-        className="-mx-4 -mt-8 flex items-center gap-2 border-b px-4 py-3 text-sm font-medium md:hidden"
-        aria-haspopup="dialog"
-        // the list's name before the page's, which is all the bar shows
-        aria-label={current ? `${label}: ${current.title}` : label}
-        onClick={() => setOpen(true)}
-      >
-        <ListIcon className="size-4 text-muted-foreground" />
-        <span className="truncate">{current?.title ?? label}</span>
-      </button>
       <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="-mx-4 -mt-8 flex items-center gap-2 border-b px-4 py-3 text-sm font-medium md:hidden"
+            // the list's name before the page's, which is all the bar shows
+            aria-label={current ? `${label}: ${current.title}` : label}
+          >
+            <ListIcon className="size-4 text-muted-foreground" />
+            <span className="truncate">{current?.title ?? label}</span>
+          </button>
+        </DialogTrigger>
         <DialogContent className={cn(DIALOG_LEFT, 'overflow-y-auto')} closeLabel={closeLabel} aria-describedby={undefined}>
           <DialogTitle className="px-3 text-sm font-semibold">{label}</DialogTitle>
           <nav aria-label={label}>
