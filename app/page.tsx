@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import KitTabs from '@/components/KitTabs';
+import KitTabs, { PendingIcon } from '@/components/KitTabs';
 import Popups from '@/components/Popups';
 import Tier from '@/components/Tier';
 import TopBar from '@/components/TopBar';
@@ -245,7 +245,7 @@ function Pager({ board, lang }: { board: Leaderboard; lang: Lang }) {
     <PaginationItem>
       {to < 1 || to > pages
         ? <span className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'opacity-40')} aria-hidden="true">{icon}</span>
-        : <PaginationLink href={href(kit, to)} aria-label={label} prefetch={false}>{icon}</PaginationLink>}
+        : <PaginationLink href={href(kit, to)} aria-label={label} prefetch={false}><PendingIcon icon={icon} /></PaginationLink>}
     </PaginationItem>
   );
 
@@ -255,7 +255,7 @@ function Pager({ board, lang }: { board: Leaderboard; lang: Lang }) {
         {arrow(page - 1, t(lang, 'prevPage'), <ChevronLeftIcon />)}
         {pageWindow(page, pages).map((n, i) => (
           <PaginationItem key={n ?? `gap-${i}`}>
-            {n === null ? <PaginationEllipsis /> : <PaginationLink href={href(kit, n)} isActive={n === page} prefetch={false}>{n}</PaginationLink>}
+            {n === null ? <PaginationEllipsis /> : <PaginationLink href={href(kit, n)} isActive={n === page} prefetch={false}><PendingIcon icon={n} /></PaginationLink>}
           </PaginationItem>
         ))}
         {arrow(page + 1, t(lang, 'nextPage'), <ChevronRightIcon />)}

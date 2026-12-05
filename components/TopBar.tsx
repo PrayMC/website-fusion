@@ -203,7 +203,8 @@ function Search({ lang }: { lang: Lang }) {
           aria-activedescendant={shown && hits.length ? `player-search-${active}` : undefined}
           value={query}
           onChange={e => setQuery(e.target.value)}
-          onFocus={() => { if (hits) setOpen(true); }}
+          // a click, not focus: closing a popup opened from the list puts focus back here, and the list would cover the board
+          onClick={() => { if (hits) setOpen(true); }}
           onKeyDown={e => {
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
             if (!hits?.length) return;

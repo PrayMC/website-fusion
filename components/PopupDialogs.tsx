@@ -38,7 +38,7 @@ function useApi<T>(path: string | null) {
 export default function PopupDialogs({ open, close, opener, lang }: {
   open: Open; close: (which: keyof Open) => void; opener: (which: keyof Open) => Element | null | undefined; lang: Lang;
 }) {
-  // closing a popup puts focus back where it was when it opened, if that's still on the page (a search hit isn't)
+  // closing a popup puts focus back where it was when it opened, if that's still on the page (the search box, for a hit)
   const refocus = (which: keyof Open) => (event: Event) => {
     const element = opener(which);
     if (element instanceof HTMLElement && element.isConnected) {

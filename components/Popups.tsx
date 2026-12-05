@@ -52,10 +52,13 @@ export default function Popups({ lang }: { lang: Lang }) {
       if ((e.target as Element).closest?.('a[href^="#player="]')) loadDialogs();
     };
     addEventListener('hashchange', onHash);
+    // a step of more than one entry that changes the query too (history.go(2)) fires popstate alone
+    addEventListener('popstate', onHash);
     document.addEventListener('click', onClick);
     document.addEventListener('pointerover', onPoint);
     return () => {
       removeEventListener('hashchange', onHash);
+      removeEventListener('popstate', onHash);
       document.removeEventListener('click', onClick);
       document.removeEventListener('pointerover', onPoint);
     };

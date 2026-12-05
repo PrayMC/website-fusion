@@ -13,10 +13,10 @@ export type Tab = { id: string; label: string; icon: string | null; href: string
 const glide = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
 
 /**
- * A tab's icon, a spinner while its board is on the way. data-pending also dims the board below (globals.css), so a
- * slow answer doesn't look like a click that did nothing.
+ * A link's icon (a kit tab's, a pager's), a spinner while its board is on the way. data-pending also dims the board
+ * (globals.css), so a slow answer doesn't look like a click that did nothing.
  */
-function TabIcon({ icon }: { icon: React.ReactNode }) {
+export function PendingIcon({ icon }: { icon: React.ReactNode }) {
   const { pending } = useLinkStatus();
   return pending ? <LoaderCircleIcon className="animate-spin" data-pending /> : icon;
 }
@@ -72,7 +72,7 @@ export default function KitTabs({ tabs, current, labels }: { tabs: Tab[]; curren
               // at once, not after the new board arrives
               onClick={e => center(e.currentTarget, true)}
             >
-              <TabIcon icon={tab.icon ? <ItemIcon id={tab.icon} color={KIT_POTION} className="size-4" /> : tab.id === 'HCT' ? <ShieldPlusIcon /> : <GlobeIcon />} />
+              <PendingIcon icon={tab.icon ? <ItemIcon id={tab.icon} color={KIT_POTION} className="size-4" /> : tab.id === 'HCT' ? <ShieldPlusIcon /> : <GlobeIcon />} />
               {/* every tab the same width: a long kit name is cut short rather than widening its tab */}
               <span className="truncate">{tab.label}</span>
             </Link>
