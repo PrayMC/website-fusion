@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-// A path with a broken % escape ("/api/players/%zz", "/img/item/%zz") fails Next's own decoding as a 500; answer it as
+// A path with a broken % escape ("/api/players/%zz", "/img/item/%zz", "/og/match/%zz") fails Next's own decoding as a 500; answer it as
 // the bad request it is
 export function proxy(request: NextRequest) {
   try {
@@ -10,4 +10,4 @@ export function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ['/api/:path*', '/img/:path*'] };
+export const config = { matcher: ['/api/:path*', '/img/:path*', '/og/:path*'] };

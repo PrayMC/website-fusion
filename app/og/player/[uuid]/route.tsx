@@ -2,7 +2,7 @@ import VerifiedBadge from '@/components/VerifiedBadge';
 import { getProfile } from '@/lib/api';
 import { kd, winRate } from '@/lib/i18n';
 import { UUID } from '@/lib/images';
-import { card, LOSS, MUTED, WIN, number, Pill, Stat, TIER_COLORS, tierName } from '@/lib/og';
+import { card, LOSS, MUTED, WIN, number, picture, Pill, Stat, TIER_COLORS, tierName } from '@/lib/og';
 
 /** A player's preview card: their skin, name, tier and rank, and their Elo, record, win rate and K/D. */
 export async function GET(_: Request, { params }: { params: Promise<{ uuid: string }> }) {
@@ -15,12 +15,14 @@ export async function GET(_: Request, { params }: { params: Promise<{ uuid: stri
 
   const g = profile.global;
   const tier = TIER_COLORS[g.tier] ?? MUTED;
+  // a known player (they have a profile), so the host is asked directly
+  const skin = await picture(`https://api.mcheads.org/avatar/${profile.uuid}/left/300`);
 
   return card('player',
     <div style={{ display: 'flex', alignItems: 'center', gap: 56, width: '100%' }}>
-      {/* the skin in a glow of the tier's color, no frame; a known player (they have a profile), so the host is asked directly */}
+      {/* the skin in a glow of the tier's color, no frame */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 250, height: 400, backgroundImage: `radial-gradient(120px 195px at 50% 50%, ${tier}33, transparent)` }}>
-        <img src={`https://api.mcheads.org/avatar/${profile.uuid}/left/300`} width={162} height={330} alt="" />
+        {skin && <img src={skin} width={162} height={330} alt="" />}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: 22 }}>
         {/* a name up to Minecraft's 16 characters still fits beside the skin */}
@@ -42,5 +44,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ uuid: stri
         </div>
       </div>
     </div>,
+    !!skin,
   );
 }

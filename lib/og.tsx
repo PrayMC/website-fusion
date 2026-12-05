@@ -29,6 +29,23 @@ const ADDRESS = process.env.NEXT_PUBLIC_SERVER_ADDRESS ?? '';
 // public/logo.svg (and app/icon.svg, the tab icon), inline: the card is drawn on the server, which has no page to load it from
 const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 5 24 24"><defs><clipPath id="r"><circle cx="20.5" cy="17" r="7.5"/></clipPath></defs><circle cx="13.5" cy="17" r="7.5" fill="#2f8fff"/><circle cx="20.5" cy="17" r="7.5" fill="#8b4dff"/><circle cx="13.5" cy="17" r="7.5" fill="#f9cb28" clip-path="url(#r)"/></svg>')}`;
 
+// a slow skin host shouldn't hold the card
+const TIMEOUT_MS = 5000;
+
+/**
+ * A picture as a data: address for a card's <img>, or null when its host fails. Fetched here, not by next/og: its own
+ * fetch has no time limit and draws a refused picture as nothing, without a word to the route.
+ */
+export async function picture(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) return null;
+    return `data:${res.headers.get('content-type') ?? 'image/png'};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
 /** A rounded box of small muted label, a big value and maybe a line under it, as the cards list their numbers. */
 export function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -45,8 +62,11 @@ export function Pill({ children, color = MUTED }: { children: string; color?: st
   return <span style={{ fontSize: 26, color, border: `2px solid ${color}55`, background: `${color}14`, borderRadius: 999, padding: '6px 22px' }}>{children}</span>;
 }
 
-/** A card of that kind: the brand on top, the content below it, on the dark page with the site's bloom. */
-export function card(kind: keyof typeof CARD_SECONDS, content: ReactNode) {
+/**
+ * A card of that kind: the brand on top, the content below it, on the dark page with the site's bloom. whole: false
+ * for one drawn without a picture its host failed to give, which isn't kept, so the next request tries again.
+ */
+export function card(kind: keyof typeof CARD_SECONDS, content: ReactNode, whole = true) {
   return new ImageResponse(
     (
       <div
@@ -64,6 +84,6 @@ export function card(kind: keyof typeof CARD_SECONDS, content: ReactNode) {
         <div style={{ display: 'flex', flex: 1, alignItems: 'center' }}>{content}</div>
       </div>
     ),
-    { width: 1200, height: 630, headers: { 'Cache-Control': `public, max-age=${CARD_SECONDS[kind]}` } },
+    { width: 1200, height: 630, headers: { 'Cache-Control': whole ? `public, max-age=${CARD_SECONDS[kind]}` : 'no-store' } },
   );
 }
