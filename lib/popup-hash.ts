@@ -19,9 +19,11 @@ export const hashOf = (open: Open) => {
 
 /**
  * Opens popups with a history entry marked as this page's own, so closing them can step back instead of leaving a
- * Back press that does nothing. Next's own history state is kept, or its router would reload the page on Back.
+ * Back press that does nothing. The state is ours alone: Next's patched pushState adds its own to it and tells its
+ * router the new address (given Next's state too, it takes the call for its own and the router keeps the old address,
+ * which it writes back on its next change).
  */
 export function openPopups(next: Open) {
-  history.pushState({ ...history.state, popup: true }, '', location.pathname + location.search + hashOf(next));
+  history.pushState({ popup: true }, '', location.pathname + location.search + hashOf(next));
   dispatchEvent(new HashChangeEvent('hashchange'));
 }

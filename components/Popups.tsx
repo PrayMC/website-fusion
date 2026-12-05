@@ -26,9 +26,14 @@ export default function Popups({ lang }: { lang: Lang }) {
     if (shared.player || shared.match) {
       search.delete('player');
       search.delete('match');
-      history.replaceState(history.state, '', location.pathname + (search.size ? `?${search}` : '') + hashOf(shared));
+      const address = location.pathname + (search.size ? `?${search}` : '') + hashOf(shared);
+      // once this round of effects is over: Next patches history in an effect after this one, and only its patched
+      // replaceState tells the router the address changed (lib/popup-hash.ts)
+      queueMicrotask(() => history.replaceState(null, '', address));
+      setOpen(shared);
+    } else {
+      setOpen(readHash());
     }
-    setOpen(readHash());
     const onHash = () => {
       const next = readHash();
       for (const key of ['player', 'match'] as const) if (next[key] && !shown.current[key]) openers.current[key] = document.activeElement;
@@ -63,7 +68,7 @@ export default function Popups({ lang }: { lang: Lang }) {
       return;
     }
     const next = { ...open, [which]: null };
-    history.replaceState({ ...history.state, popup: undefined }, '', location.pathname + location.search + hashOf(next));
+    history.replaceState(null, '', location.pathname + location.search + hashOf(next));
     setOpen(next);
   };
 
