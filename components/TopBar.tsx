@@ -19,7 +19,7 @@ import { cn, SERVER_NAME } from '@/lib/utils';
 export default function TopBar({ lang }: { lang: Lang }) {
   const onBoard = usePathname() === '/';
   const router = useRouter();
-  const name = t(lang, onBoard ? 'toTop' : 'ranking');
+  const name = t(lang, 'ranking');
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
@@ -33,7 +33,7 @@ export default function TopBar({ lang }: { lang: Lang }) {
           className="flex min-w-0 items-center gap-2.5 rounded-md text-left"
           title={name}
           onClick={e => {
-            if (!onBoard || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            if (!onBoard || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
             const kit = new URLSearchParams(location.search).get('kit');
             const first = kit ? `/?${new URLSearchParams({ kit })}` : '/';
@@ -91,6 +91,8 @@ function NavMenu({ lang }: { lang: Lang }) {
                 key={href}
                 href={href}
                 aria-current={current ? 'page' : undefined}
+                // asked for on the click, like the logo's: the panel's links would each cost a server call
+                prefetch={false}
                 className={cn('flex items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-accent', current && 'bg-accent font-medium')}
                 onClick={() => setOpen(false)}
               >

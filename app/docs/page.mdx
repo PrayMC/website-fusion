@@ -1,4 +1,5 @@
-import { SERVER_NAME } from '@/lib/utils';
+import { DISCORD_INVITE, SERVER_NAME } from '@/lib/utils';
+import { Anchor } from '@/mdx-components';
 
 export const metadata = {
   title: `서버 규칙 · ${SERVER_NAME}`,
@@ -39,4 +40,4 @@ export const metadata = {
 
 규칙을 어기면 경고, 일시 정지, 영구 정지 순으로 제재할 수 있습니다.
 
-> 문의는 Discord로 해 주세요.
+> 문의는 <Anchor href={DISCORD_INVITE}>Discord</Anchor>로 해 주세요.

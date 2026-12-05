@@ -16,7 +16,7 @@ import { number, tierName } from '@/lib/og';
 import { pageNumber, pageWindow } from '@/lib/pages';
 import { currentLang } from '@/lib/server-lang';
 import { GLOBAL, type Entry, type Kit, type Leaderboard } from '@/lib/types';
-import { cn, SERVER_NAME } from '@/lib/utils';
+import { cn, DISCORD_INVITE, SERVER_NAME } from '@/lib/utils';
 
 type Props = { searchParams: Promise<{ kit?: string; page?: string; player?: string; match?: string }> };
 
@@ -57,9 +57,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 const HCT = 'HCT';
-
-// the server's Discord, linked from the footer
-const DISCORD_INVITE = 'https://discord.gg/aTCD3aXPND';
 
 // Discord's logo, from Simple Icons (simpleicons.org, CC0): lucide has no brand logos
 const DISCORD_LOGO = (
