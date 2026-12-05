@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { load, peek, type Loaded } from '@/lib/answers';
 import { formatDate, formatNumber, kd, matchSize, signed, t, winnersFirst, winRate, type Lang } from '@/lib/i18n';
 import { bodyImage, headImage, UUID } from '@/lib/images';
-import { hashOf, type Open } from '@/lib/popup-hash';
+import { focusBack, hashOf, type Open } from '@/lib/popup-hash';
 import type { EloBoard, Item, MatchDetail, MatchSummary, Profile } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -38,12 +38,13 @@ function useApi<T>(path: string | null) {
 export default function PopupDialogs({ open, close, opener, lang }: {
   open: Open; close: (which: keyof Open) => void; opener: (which: keyof Open) => Element | null | undefined; lang: Lang;
 }) {
-  // closing a popup puts focus back where it was when it opened, if that's still on the page (the search box, for a hit)
+  // closing a popup puts focus back where it was when it opened, if that's still on the page (the search box, for a
+  // hit, which then keeps its list shut)
   const refocus = (which: keyof Open) => (event: Event) => {
     const element = opener(which);
     if (element instanceof HTMLElement && element.isConnected) {
       event.preventDefault();
-      element.focus();
+      focusBack(element);
     }
   };
 

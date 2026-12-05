@@ -27,3 +27,15 @@ export function openPopups(next: Open) {
   history.pushState({ popup: true }, '', location.pathname + location.search + hashOf(next));
   dispatchEvent(new HashChangeEvent('hashchange'));
 }
+
+/** True only while a closing popup puts focus back where it was, so the search box doesn't take it for a visit. */
+export let refocusing = false;
+
+export function focusBack(element: HTMLElement) {
+  refocusing = true;
+  try {
+    element.focus();
+  } finally {
+    refocusing = false;
+  }
+}

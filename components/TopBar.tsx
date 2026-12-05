@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import ItemIcon, { KIT_POTION } from '@/components/ItemIcon';
 import LangButton from '@/components/LangButton';
 import { useEffect, useRef, useState } from 'react';
-import { openPopups } from '@/lib/popup-hash';
+import { openPopups, refocusing } from '@/lib/popup-hash';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger, DIALOG_LEFT } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -205,7 +205,9 @@ function Search({ lang }: { lang: Lang }) {
           aria-activedescendant={shown && hits.length ? `player-search-${active}` : undefined}
           value={query}
           onChange={e => setQuery(e.target.value)}
-          // a click, not focus: closing a popup opened from the list puts focus back here, and the list would cover the board
+          // not when a closing popup puts focus back here: the list would cover the board
+          onFocus={() => { if (hits && !refocusing) setOpen(true); }}
+          // a click on the box when it already has focus (after Escape, or that popup) opens it too
           onClick={() => { if (hits) setOpen(true); }}
           onKeyDown={e => {
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
