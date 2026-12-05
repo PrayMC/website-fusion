@@ -4,8 +4,8 @@
 /* dark mode is the .dark class on <html>: app/layout.tsx sets it before the first paint, the theme switch after */
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui's tokens in Vercel's Geist look (DESIGN.md): a near-white canvas, white hairline-bordered cards, one
-   near-black ink, the blue only for focus. Secondary text is #666 rather than DESIGN.md's #8f8f8f, which small text
+/* shadcn/ui's tokens in Vercel's Geist look: a near-white canvas, white hairline-bordered cards, one
+   near-black ink, the blue only for focus. Secondary text is #666 rather than Geist's #8f8f8f, which small text
    can't read on white (3.3:1); the dark side follows Geist's dark palette */
 :root {
   color-scheme: light;
