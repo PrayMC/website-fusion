@@ -61,7 +61,7 @@ export default function PopupDialogs({ open, close, opener, lang }: {
 
 // a header row and a body that scrolls on its own, so the close button stays in view
 const POPUP = 'flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0';
-// a mono eyebrow (DESIGN.md) names the popup until there's more to say
+// a mono eyebrow names the popup until there's more to say
 const HEADING = 'font-mono text-xs font-medium text-muted-foreground uppercase';
 
 const Note = ({ children }: { children: React.ReactNode }) => (
@@ -135,7 +135,7 @@ function ProfileBody({ profile, matches, elo, player, lang }: {
   // key: the kit's id, or HCT; the same as the board's id in the Elo history
   const kitRow = (key: string, icon: React.ReactNode, name: string, wins: number, losses: number, rating: number) => {
     const open = openKit === key;
-    const board = elo.status === 'ready' ? elo.data.boards.find(b => b.id === key) : undefined;
+    const board = elo.status === 'ready' ? elo.data.boards.find(b => b.id === key && b.points.length) : undefined;
     return (
       <div key={key}>
         <button

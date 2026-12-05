@@ -9,11 +9,11 @@ const HEIGHT = 160;
 // left and right alike, so the plot sits centered in its card
 const PAD = { top: 12, right: 48, bottom: 22, left: 48 };
 
-// a clean step for about three gridlines over the range (10, 25, 50, 100, 250 ...)
+// a clean whole step for about three gridlines over the range (1, 2, 5, 10, 20, 50 ...): Elo has no halves to label
 function step(range: number) {
-  const raw = Math.max(range, 1) / 3;
+  const raw = Math.max(range, 3) / 3;
   const power = 10 ** Math.floor(Math.log10(raw));
-  return [1, 2.5, 5, 10].map(m => m * power).find(s => s >= raw)!;
+  return [1, 2, 5, 10].map(m => m * power).find(s => s >= raw)!;
 }
 
 /**

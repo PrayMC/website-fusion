@@ -1,7 +1,7 @@
 'use client';
 
 import { MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
-import ItemIcon from '@/components/ItemIcon';
+import ItemIcon, { KIT_POTION } from '@/components/ItemIcon';
 import LangButton from '@/components/LangButton';
 import { useEffect, useRef, useState } from 'react';
 import { openPopups } from '@/lib/popup-hash';
@@ -123,7 +123,12 @@ function Search({ lang }: { lang: Lang }) {
   const shown = open && hits;
 
   return (
-    <div className="relative order-last w-full sm:order-none sm:ml-auto sm:w-72" ref={box}>
+    <div
+      className="relative order-last w-full sm:order-none sm:ml-auto sm:w-72"
+      ref={box}
+      // Tab out of the box closes the list, as a click outside does
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+    >
       <form role="search" onSubmit={e => { e.preventDefault(); submit(); }}>
         <Input
           type="search"
@@ -159,7 +164,10 @@ function Search({ lang }: { lang: Lang }) {
         </Button>
       </form>
       {shown && (
-        <div className="absolute inset-x-0 top-full z-50 mt-1 grid gap-0.5 rounded-md border bg-popover p-1 text-popover-foreground shadow-float" role="listbox" id="player-search-list">
+        <div className="absolute inset-x-0 top-full z-50 mt-1 grid gap-0.5 rounded-md border bg-popover p-1 text-popover-foreground shadow-float" role="listbox" id="player-search-list"
+          // focus stays in the box: Safari doesn't focus a clicked button, and the blur would close the list under the click
+          onMouseDown={e => e.preventDefault()}
+        >
           {hits.length ? hits.map((hit, i) => (
             <button
               key={keyOf(hit)}
@@ -171,7 +179,7 @@ function Search({ lang }: { lang: Lang }) {
             >
               {'match' in hit ? (
                 <>
-                  <ItemIcon id={hit.match.kit.icon} className="size-5" />
+                  <ItemIcon id={hit.match.kit.icon} color={KIT_POTION} className="size-5" />
                   <span className="truncate font-mono" translate="no">#{hit.match.id.toUpperCase()}</span>
                   <span className="ml-auto truncate text-xs text-muted-foreground">{hit.match.kit.name}</span>
                 </>
