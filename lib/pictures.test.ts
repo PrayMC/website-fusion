@@ -60,7 +60,7 @@ test('a skin host that refuses this server, or fails, sends the browser to it in
       assert.equal(res.status, 302);
       assert.equal(res.headers.get('location'), `https://api.mcheads.org/avatar/${KNOWN}/left/64`);
       // not on the CDN, so the next request tries the host again
-      assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
+      assert.match(res.headers.get('cache-control') ?? '', /^private/);
     }
 
     // a player Mojang doesn't know has no skin to send anyone to
@@ -86,12 +86,12 @@ test("an item's texture falls back to its block's, then is asked for there direc
   assert.deepEqual(outside.map(url => url.split('/textures/')[1]).slice(2), ['block/beacon.png']);
 });
 
-test('a texture missing for good is a 404 the browser keeps; anything else is never fetched', async () => {
+test('a missing texture is a 404 kept a day; anything else is never fetched', async () => {
   const { serve, backend, outside } = fakes();
 
   const res = await serve('item', 'no_such_thing');
   assert.equal(res.status, 404);
-  assert.match(res.headers.get('cache-control') ?? '', /max-age=31536000/);
+  assert.match(res.headers.get('cache-control') ?? '', /max-age=86400$/);
 
   outside.length = 0;
   for (const [kind, id] of [['item', '../evil'], ['body', 'Notch'], ['skin', KNOWN]]) {

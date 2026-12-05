@@ -1,5 +1,5 @@
 import { upstream } from './images.ts';
-import { pictureSeconds } from './keep.ts';
+import { NO_TEXTURE_SECONDS, pictureSeconds } from './keep.ts';
 
 // What serving /img/<kind>/<id> needs from outside: lib/pictures.test.ts passes fakes, app/img/[...path]/route.ts the
 // real backend and fetch
@@ -60,9 +60,10 @@ export function pictures({ askBackend, fetchPicture }: PictureSources) {
         // no such player at Mojang (an offline-mode UUID): nothing to send the browser to
         if (skin?.status === 404) return missing(maxAge);
         // a host that refuses this server (mc-heads.net answered Vercel 403) or is down: the browser fetches it itself.
-        // Not kept on the CDN, so the next visitor's request tries the host again
+        // private: the CDN keeps a public answer by its max-age alone, and the next visitor's request should try the
+        // host again
         console.error(`Skin host answered ${skin?.status ?? 'nothing'} for /img/${kind}/${id}; redirecting`);
-        return new Response(null, { status: 302, headers: { Location: upstream(kind, id)!, 'Cache-Control': `public, max-age=${maxAge}` } });
+        return new Response(null, { status: 302, headers: { Location: upstream(kind, id)!, 'Cache-Control': `private, max-age=${maxAge}` } });
       }
 
       // an item's texture, else its block's, so the browser asks once for either
@@ -75,7 +76,7 @@ export function pictures({ askBackend, fetchPicture }: PictureSources) {
       }
 
       if (res.status === 404) {
-        return missing(maxAge);
+        return missing(NO_TEXTURE_SECONDS);
       }
 
       if (!res.ok) {

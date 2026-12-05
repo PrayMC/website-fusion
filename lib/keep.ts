@@ -9,6 +9,8 @@ const KIT_LAG = 3_600; // the kit list, edited rarely, by an admin
 // what never changes once it's there
 const MATCH = 86_400; // a match log, and its preview card
 const TEXTURE = 31_536_000; // a fixed game version's item and block textures
+/** A texture its host doesn't have: the CDN keeps the 404 for every visitor, so one given by mistake must run out. */
+export const NO_TEXTURE_SECONDS = 86_400;
 const SKIN = 86_400; // a skin, which the player can change on Mojang's side
 const UNKNOWN_SKIN = 300; // no skin yet for a player the server hasn't seen: they may join any moment
 
