@@ -1,11 +1,10 @@
-import { ChevronLeftIcon } from 'lucide-react';
-import Link from 'next/link';
 import Popups from '@/components/Popups';
 import TopBar from '@/components/TopBar';
 import { t } from '@/lib/i18n';
 import { currentLang } from '@/lib/server-lang';
+import DocsNav from './DocsNav';
 
-/** The documents written in MDX (app/docs/**\/page.mdx): the site's top bar, the page as prose, a way back to the board. */
+/** The documents written in MDX (app/docs/**\/page.mdx): the site's top bar, a row to move between them, the page as prose. */
 export default async function DocsLayout({ children }: { children: React.ReactNode }) {
   const lang = await currentLang();
 
@@ -13,10 +12,7 @@ export default async function DocsLayout({ children }: { children: React.ReactNo
     <>
       <TopBar lang={lang} />
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <Link href="/" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeftIcon className="size-4" />
-          {t(lang, 'title')}
-        </Link>
+        <DocsNav label={t(lang, 'rules')} />
         <article>{children}</article>
       </main>
       {/* the top bar's search opens players and matches here as on the board */}
