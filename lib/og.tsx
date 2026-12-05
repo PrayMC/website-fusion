@@ -45,7 +45,7 @@ export async function picture(url: string): Promise<string | null> {
     const type = res.headers.get('content-type') ?? 'image/png';
     const body = Buffer.from(await res.arrayBuffer());
     // anything else (a challenge page, an empty body) throws inside the drawing, which cuts the response off unsent
-    if (!type.startsWith('image/') || !body.length) return null;
+    if (!type.toLowerCase().startsWith('image/') || !body.length) return null;
     return `data:${type};base64,${body.toString('base64')}`;
   } catch {
     return null;

@@ -26,7 +26,7 @@ export function pictures({ askBackend, fetchPicture: fetchAny }: PictureSources)
   async function fetchPicture(url: string, maxAge: number) {
     const res = await fetchAny(url, maxAge);
     const type = res.headers.get('content-type') ?? 'image/png';
-    if (res.ok && !type.startsWith('image/')) throw new Error(`${url} answered ${type}`);
+    if (res.ok && !type.toLowerCase().startsWith('image/')) throw new Error(`${url} answered ${type}`);
     return res;
   }
 
@@ -61,7 +61,9 @@ export function pictures({ askBackend, fetchPicture: fetchAny }: PictureSources)
         // one address per skin: each spelling of a UUID's letters would be another copy here and on the CDN
         if (id !== id.toLowerCase()) return new Response(null, { status: 308, headers: { Location: `/img/${kind}/${id.toLowerCase()}` } });
         if (!(await isKnown(id))) return missing(pictureSeconds(kind, false));
-        const skin = await fetchPicture(upstream(kind, id)!, maxAge).catch(() => null);
+        // what went wrong when there's no answer to name it (a timeout, a 200 that isn't a picture), for the log below
+        let failure = 'nothing';
+        const skin = await fetchPicture(upstream(kind, id)!, maxAge).catch(error => { failure = String(error); return null; });
         if (skin?.ok) {
           // on the CDN's edges too, as any public answer (s-maxage only repeats max-age), so a board's 50 skins come from
           // near the visitor
@@ -74,7 +76,7 @@ export function pictures({ askBackend, fetchPicture: fetchAny }: PictureSources)
         // a host that refuses this server (mc-heads.net answered Vercel 403) or is down: the browser fetches it itself.
         // private: the CDN keeps a public answer by its max-age alone, and the next visitor's request should try the
         // host again
-        console.error(`Skin host answered ${skin?.status ?? 'nothing'} for /img/${kind}/${id}; redirecting`);
+        console.error(`Skin host answered ${skin?.status ?? failure} for /img/${kind}/${id}; redirecting`);
         return new Response(null, { status: 302, headers: { Location: upstream(kind, id)!, 'Cache-Control': `private, max-age=${maxAge}` } });
       }
 

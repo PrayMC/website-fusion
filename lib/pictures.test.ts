@@ -80,7 +80,8 @@ test('a skin host that refuses this server, or fails, sends the browser to it in
 
 test("a 200 that isn't a picture fails as a host that's down does, and teaches no block texture", async () => {
   const realError = console.error;
-  console.error = () => {};
+  const logged: string[] = [];
+  console.error = (line: string) => { logged.push(line); };
   try {
     const outside: string[] = [];
     const page = () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
@@ -94,10 +95,16 @@ test("a 200 that isn't a picture fails as a host that's down does, and teaches n
     });
 
     assert.equal((await serve('body', KNOWN)).status, 302);
+    // the log says why, not "answered nothing"
+    assert.match(logged[0], /text\/html/);
     assert.equal((await serve('item', 'beacon')).status, 502);
     assert.equal((await serve('item', 'beacon')).status, 502);
     // item/ asked again: the page under block/ wasn't taken for its texture
     assert.deepEqual(outside.slice(1).map(url => url.split('/textures/')[1]), ['item/beacon.png', 'block/beacon.png', 'item/beacon.png', 'block/beacon.png']);
+
+    // a type in capitals is still a picture
+    const shouting = pictures({ askBackend: async () => new Response(null, { status: 200 }), fetchPicture: async () => new Response('png', { headers: { 'Content-Type': 'Image/PNG' } }) });
+    assert.equal((await shouting('item', 'beacon')).status, 200);
   } finally {
     console.error = realError;
   }
