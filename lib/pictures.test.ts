@@ -4,6 +4,8 @@ import { pictures } from './pictures.ts';
 
 const KNOWN = '35edb893-5f18-58de-e4d1-384d59288c5b';
 const STRANGER = '00000000-0000-0000-0000-000000000001';
+// a string body would otherwise be text/plain, which isn't a picture
+const PNG = { 'Content-Type': 'image/png' };
 
 // a backend that knows one player, and outside hosts with item/ textures for swords only and block/ ones for beacons,
 // and a skin host answering skinStatus; every call is written down
@@ -17,9 +19,9 @@ function fakes(skinStatus = 200) {
     },
     fetchPicture: async url => {
       outside.push(url);
-      if (url.includes('mcheads.org')) return new Response(skinStatus === 200 ? 'png' : null, { status: skinStatus });
+      if (url.includes('mcheads.org')) return new Response(skinStatus === 200 ? 'png' : null, { status: skinStatus, headers: PNG });
       const found = url.endsWith('/item/diamond_sword.png') || url.endsWith('/block/beacon.png');
-      return new Response(found ? 'png' : null, { status: found ? 200 : 404 });
+      return new Response(found ? 'png' : null, { status: found ? 200 : 404, headers: PNG });
     },
   });
   return { serve, backend, outside };
@@ -71,6 +73,31 @@ test('a skin host that refuses this server, or fails, sends the browser to it in
       fetchPicture: async () => { throw new Error('timeout'); },
     });
     assert.equal((await down('head', KNOWN)).status, 302);
+  } finally {
+    console.error = realError;
+  }
+});
+
+test("a 200 that isn't a picture fails as a host that's down does, and teaches no block texture", async () => {
+  const realError = console.error;
+  console.error = () => {};
+  try {
+    const outside: string[] = [];
+    const page = () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
+    const serve = pictures({
+      askBackend: async () => new Response(null, { status: 200 }),
+      // a challenge page for skins and block/ textures; item/ has none
+      fetchPicture: async url => {
+        outside.push(url);
+        return url.includes('/item/') ? new Response(null, { status: 404 }) : page();
+      },
+    });
+
+    assert.equal((await serve('body', KNOWN)).status, 302);
+    assert.equal((await serve('item', 'beacon')).status, 502);
+    assert.equal((await serve('item', 'beacon')).status, 502);
+    // item/ asked again: the page under block/ wasn't taken for its texture
+    assert.deepEqual(outside.slice(1).map(url => url.split('/textures/')[1]), ['item/beacon.png', 'block/beacon.png', 'item/beacon.png', 'block/beacon.png']);
   } finally {
     console.error = realError;
   }

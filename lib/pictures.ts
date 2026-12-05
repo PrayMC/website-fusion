@@ -14,11 +14,22 @@ export type PictureSources = {
 const missing = (maxAge: number) => new Response(null, { status: 404, headers: { 'Cache-Control': `public, max-age=${maxAge}` } });
 
 /**
- * Serves /img/<body|head|item|block>/<uuid or material>: the picture from its outside host, cached here and in the
- * browser (a skin on the CDN too), or a skin the host won't give this server by a redirect to it. Each call makes a
- * server of its own, with its own memory of known players and block textures.
+ * Serves /img/<body|head|item|block>/<uuid or material>: the picture from its outside host, cached here, in the browser
+ * and on the CDN, or a skin the host won't give this server by a redirect to it. Each call makes a server of its own,
+ * with its own memory of known players and block textures.
  */
-export function pictures({ askBackend, fetchPicture }: PictureSources) {
+export function pictures({ askBackend, fetchPicture: fetchAny }: PictureSources) {
+  // a 200 that isn't a picture (a host's challenge page) fails as a host that's down does; one without a type is taken
+  // for a PNG, as the answers below take it.
+  // shortcut: this only guards the answer; that 200 still sits in Next's data cache (app/img/[...path]/route.ts
+  // revalidate) until it runs out, check the type in the route's fetch if hosts start answering that way
+  async function fetchPicture(url: string, maxAge: number) {
+    const res = await fetchAny(url, maxAge);
+    const type = res.headers.get('content-type') ?? 'image/png';
+    if (res.ok && !type.startsWith('image/')) throw new Error(`${url} answered ${type}`);
+    return res;
+  }
+
   // a known player stays known (players don't leave the players table), so each is asked about once per process;
   // only real players get in, so this stays as small as the server's player count
   const knownPlayers = new Set<string>();
@@ -52,7 +63,8 @@ export function pictures({ askBackend, fetchPicture }: PictureSources) {
         if (!(await isKnown(id))) return missing(pictureSeconds(kind, false));
         const skin = await fetchPicture(upstream(kind, id)!, maxAge).catch(() => null);
         if (skin?.ok) {
-          // s-maxage: the CDN's edges keep it as well, so a board's 50 skins come from near the visitor
+          // on the CDN's edges too, as any public answer (s-maxage only repeats max-age), so a board's 50 skins come from
+          // near the visitor
           return new Response(skin.body, {
             headers: { 'Content-Type': skin.headers.get('content-type') ?? 'image/png', 'Cache-Control': `public, max-age=${maxAge}, s-maxage=${maxAge}` },
           });
