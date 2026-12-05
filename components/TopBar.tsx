@@ -2,7 +2,7 @@
 
 import { BookOpenIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon, TrophyIcon } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import ItemIcon, { KIT_POTION } from '@/components/ItemIcon';
 import LangButton from '@/components/LangButton';
 import { useEffect, useRef, useState } from 'react';
@@ -17,24 +17,37 @@ import type { MatchDetail, SearchHit } from '@/lib/types';
 import { cn, SERVER_NAME } from '@/lib/utils';
 
 export default function TopBar({ lang }: { lang: Lang }) {
+  const onBoard = usePathname() === '/';
+  const router = useRouter();
+  const name = t(lang, onBoard ? 'toTop' : 'ranking');
+
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <NavMenu lang={lang} />
-        {/* back to the top of this board, keeping its kit and page */}
-        <button
-          type="button"
+        {/* to the board from another page; on the board, back to its first page and top, keeping its kit */}
+        <Link
+          href="/"
+          // asked for on the click, like the kit tabs: in view on every page, it would cost a server call on each
+          prefetch={false}
           className="flex min-w-0 items-center gap-2.5 rounded-md text-left"
-          title={t(lang, 'toTop')}
-          onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
+          title={name}
+          onClick={e => {
+            if (!onBoard || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            const kit = new URLSearchParams(location.search).get('kit');
+            const first = kit ? `/?${new URLSearchParams({ kit })}` : '/';
+            if (location.pathname + location.search !== first) router.push(first, { scroll: false });
+            scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          }}
         >
           <img className="size-8 rounded-md" src="/logo.svg" alt="" />
           <span className="grid leading-tight">
             <span className="font-semibold">{SERVER_NAME}</span>
             {process.env.NEXT_PUBLIC_SERVER_ADDRESS && <span className="hidden text-xs text-muted-foreground sm:block">{process.env.NEXT_PUBLIC_SERVER_ADDRESS}</span>}
           </span>
-          <span className="sr-only">{t(lang, 'toTop')}</span>
-        </button>
+          <span className="sr-only">{name}</span>
+        </Link>
         <div className="ml-auto flex items-center gap-2 sm:order-last sm:ml-0">
           <LangPicker lang={lang} />
           <ThemeToggle lang={lang} />
