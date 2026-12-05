@@ -1,7 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import KitTabs from '@/components/KitTabs';
@@ -147,7 +146,6 @@ export default async function Home({ searchParams }: Props) {
       <footer className="border-t">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-6">
           <p className="text-xs text-muted-foreground">{t(lang, 'notAffiliated', { server: SERVER_NAME })}</p>
-          <Link href="/docs" className="ml-auto shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground">{t(lang, 'rules')}</Link>
           <a
             href={DISCORD_INVITE}
             target="_blank"

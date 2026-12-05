@@ -63,11 +63,12 @@ function NavMenu({ lang }: { lang: Lang }) {
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="top-0 left-0 h-dvh max-w-72 translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0 p-4 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-left data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-left sm:max-w-72"
+          className="top-0 left-0 h-dvh max-w-72 translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0 p-4 pt-14 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-left data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-left sm:max-w-72"
           closeLabel={t(lang, 'closeMenu')}
           aria-describedby={undefined}
         >
-          <DialogTitle className="px-2 py-1.5">{SERVER_NAME}</DialogTitle>
+          {/* the panel's name for screen readers; the links say the rest */}
+          <DialogTitle className="sr-only">{t(lang, 'menu')}</DialogTitle>
           <nav className="grid gap-1">
             {PAGES.map(({ href, label, icon: Icon }) => {
               const current = href === '/' ? path === '/' : path.startsWith(href);
