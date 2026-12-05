@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const protocol = first('x-forwarded-proto') || 'http';
   let base: URL | undefined;
   try {
-    if (/^https?$/.test(protocol)) base = new URL(`${protocol}://${first('x-forwarded-host') || head.get('host')}`);
+    if (/^https?$/i.test(protocol)) base = new URL(`${protocol}://${first('x-forwarded-host') || head.get('host')}`);
   } catch {}
   return { title: SERVER_NAME, metadataBase: base };
 }

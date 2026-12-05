@@ -42,10 +42,11 @@ export async function picture(url: string): Promise<string | null> {
     const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (res.status === 404) return '';
     if (!res.ok) return null;
-    const type = res.headers.get('content-type') ?? 'image/png';
+    // in lower case: next/og's reader of data: addresses takes no capitals, and logs the whole picture when it meets them
+    const type = (res.headers.get('content-type') ?? 'image/png').toLowerCase();
     const body = Buffer.from(await res.arrayBuffer());
     // anything else (a challenge page, an empty body) throws inside the drawing, which cuts the response off unsent
-    if (!type.toLowerCase().startsWith('image/') || !body.length) return null;
+    if (!type.startsWith('image/') || !body.length) return null;
     return `data:${type};base64,${body.toString('base64')}`;
   } catch {
     return null;
