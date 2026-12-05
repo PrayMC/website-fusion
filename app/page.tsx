@@ -29,7 +29,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const params = await searchParams;
   const head = await headers();
   // the address the link was shared under, so the card's URL works from wherever the chat app fetches it
-  const base = new URL(`${head.get('x-forwarded-proto') ?? 'http'}://${head.get('x-forwarded-host') ?? head.get('host')}`);
+  // the first of each: a chain of proxies lists theirs ("https,http"); a Host no URL can be made of leaves the card's
+  // address relative rather than failing the page
+  const first = (name: string) => head.get(name)?.split(',')[0].trim();
+  let base: URL | undefined;
+  try {
+    base = new URL(`${first('x-forwarded-proto') || 'http'}://${first('x-forwarded-host') || head.get('host')}`);
+  } catch {}
   const page = (title: string, description: string, image: string): Metadata => ({
     metadataBase: base,
     title,
@@ -109,7 +115,7 @@ export default async function Home({ searchParams }: Props) {
     // a server without the HCT queue (or before its first game) has nobody to show there
     ...(hct || kit === HCT ? [{ id: HCT, label: 'HCT', icon: null, href: href(HCT) }] : []),
   ];
-  // a shared ?player= or ?match= (CopyLink), kept if Board sends the page on to another board's address
+  // a shared ?player= or ?match= (CopyLink), kept if Board sends the page on to the overall board's address
   const shared = new URLSearchParams();
   for (const key of ['player', 'match'] as const) if (typeof params[key] === 'string') shared.set(key, params[key]);
 
@@ -121,7 +127,7 @@ export default async function Home({ searchParams }: Props) {
       </a>
       <TopBar lang={lang} />
       <main className="relative isolate mx-auto max-w-5xl px-4 py-10 sm:py-16">
-        {/* the one decorative touch (DESIGN.md): a soft blue, violet and amber bloom behind the title */}
+        {/* the one decorative touch: a soft blue, violet and amber bloom behind the title */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 opacity-70 blur-3xl dark:opacity-40 [background:radial-gradient(35%_55%_at_15%_35%,#007cf033,transparent),radial-gradient(30%_50%_at_50%_25%,#7928ca29,transparent),radial-gradient(30%_50%_at_85%_40%,#f9cb2833,transparent)]" />
         <h1 className="text-[32px] leading-10 font-semibold tracking-[-1.28px] sm:text-5xl sm:leading-[48px] sm:tracking-[-2.4px]">{t(lang, 'title')}</h1>
 
@@ -166,11 +172,10 @@ async function Board({ kit, page, shared, lang }: { kit: string; page: number; s
     console.error(error);
     return <div className="mt-4 grid gap-2" data-board><Note>{t(lang, 'unavailable')}</Note></div>;
   }
-  // a kit no longer ranked or a page past the last: off to the real address, so the tab and page match. Never from the
-  // overall board to itself: without one (a 404) the page says nobody is ranked
-  const to = (k: string, p?: number) => href(k, p, shared);
-  if (!board && kit !== GLOBAL) redirect(to(GLOBAL));
-  if (board && typeof board.page === 'number' && board.page !== page) redirect(to(kit, board.page));
+  // a kit no longer ranked: off to the overall board's address, so the tab matches. Never from the overall board to
+  // itself: without one (a 404) the page says nobody is ranked. A page past the last shows the page the API gave
+  // instead, marked in the pager: a redirect this late is a second load of the whole page
+  if (!board && kit !== GLOBAL) redirect(href(GLOBAL, 1, shared));
 
   return (
     <>
@@ -234,12 +239,13 @@ function Row({ entry, lang }: { entry: Entry; lang: Lang }) {
 
 function Pager({ board, lang }: { board: Leaderboard; lang: Lang }) {
   const { kit, page, pages } = board;
+  // links asked for on the click, like the kit tabs: prefetching each cost a server call on every page view
   // an arrow with nowhere to go is plain text, so neither a click nor Enter reloads the same page
   const arrow = (to: number, label: string, icon: React.ReactNode) => (
     <PaginationItem>
       {to < 1 || to > pages
         ? <span className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'opacity-40')} aria-hidden="true">{icon}</span>
-        : <PaginationLink href={href(kit, to)} aria-label={label}>{icon}</PaginationLink>}
+        : <PaginationLink href={href(kit, to)} aria-label={label} prefetch={false}>{icon}</PaginationLink>}
     </PaginationItem>
   );
 
@@ -249,7 +255,7 @@ function Pager({ board, lang }: { board: Leaderboard; lang: Lang }) {
         {arrow(page - 1, t(lang, 'prevPage'), <ChevronLeftIcon />)}
         {pageWindow(page, pages).map((n, i) => (
           <PaginationItem key={n ?? `gap-${i}`}>
-            {n === null ? <PaginationEllipsis /> : <PaginationLink href={href(kit, n)} isActive={n === page}>{n}</PaginationLink>}
+            {n === null ? <PaginationEllipsis /> : <PaginationLink href={href(kit, n)} isActive={n === page} prefetch={false}>{n}</PaginationLink>}
           </PaginationItem>
         ))}
         {arrow(page + 1, t(lang, 'nextPage'), <ChevronRightIcon />)}
