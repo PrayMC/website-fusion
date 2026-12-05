@@ -44,6 +44,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ uuid: stri
         </div>
       </div>
     </div>,
-    !!skin,
+    skin !== null,
   );
 }

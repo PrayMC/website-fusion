@@ -33,14 +33,20 @@ const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3
 const TIMEOUT_MS = 5000;
 
 /**
- * A picture as a data: address for a card's <img>, or null when its host fails. Fetched here, not by next/og: its own
- * fetch has no time limit and draws a refused picture as nothing, without a word to the route.
+ * A picture as a data: address for a card's <img>, '' when its host has none (a 404), or null when the host fails.
+ * Fetched here, not by next/og: its own fetch has no time limit and draws a refused picture as nothing, without a word
+ * to the route.
  */
 export async function picture(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (res.status === 404) return '';
     if (!res.ok) return null;
-    return `data:${res.headers.get('content-type') ?? 'image/png'};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
+    const type = res.headers.get('content-type') ?? 'image/png';
+    const body = Buffer.from(await res.arrayBuffer());
+    // anything else (a challenge page, an empty body) throws inside the drawing, which cuts the response off unsent
+    if (!type.startsWith('image/') || !body.length) return null;
+    return `data:${type};base64,${body.toString('base64')}`;
   } catch {
     return null;
   }
@@ -64,7 +70,8 @@ export function Pill({ children, color = MUTED }: { children: string; color?: st
 
 /**
  * A card of that kind: the brand on top, the content below it, on the dark page with the site's bloom. whole: false
- * for one drawn without a picture its host failed to give, which isn't kept, so the next request tries again.
+ * for one drawn without a picture its host failed to give (picture's null), which isn't kept, so the next request
+ * tries again.
  */
 export function card(kind: keyof typeof CARD_SECONDS, content: ReactNode, whole = true) {
   return new ImageResponse(

@@ -64,6 +64,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
         })}
       </div>
     </div>,
-    [...heads.values()].every(Boolean),
+    [...heads.values()].every(head => head !== null),
   );
 }
