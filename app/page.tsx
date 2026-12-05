@@ -63,7 +63,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     console.error(error);
   }
 
-  return page(`${SERVER_NAME} Leaderboard`, 'Elo, tiers and match history of every ranked player', '/og');
+  return page(SERVER_NAME, 'Elo, tiers and match history of every ranked player', '/og');
 }
 
 const HCT = 'HCT';

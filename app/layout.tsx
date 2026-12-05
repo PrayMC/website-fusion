@@ -13,7 +13,7 @@ const lineSeed = localFont({
   variable: '--font-line-seed',
 });
 
-export const metadata: Metadata = { title: `${SERVER_NAME} Leaderboard` };
+export const metadata: Metadata = { title: SERVER_NAME };
 
 // the saved theme, else the device's, before the first paint, so a dark-mode visitor never sees a white flash; and
 // the browser's bars in its background color. The meta is made here: where React puts one in <head> isn't certain to
