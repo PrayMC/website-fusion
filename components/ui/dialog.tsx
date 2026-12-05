@@ -92,4 +92,7 @@ function DialogTitle({
   )
 }
 
-export { Dialog, DialogContent, DialogHeader, DialogTitle }
+// DialogContent's classes for a panel sliding in from the left edge (the site menu, the docs' list on a phone)
+const DIALOG_LEFT = "top-0 left-0 h-dvh max-w-72 translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0 p-4 pt-14 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-left data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-left sm:max-w-72"
+
+export { Dialog, DialogContent, DialogHeader, DialogTitle, DIALOG_LEFT }

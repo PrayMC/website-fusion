@@ -8,7 +8,7 @@ import LangButton from '@/components/LangButton';
 import { useEffect, useRef, useState } from 'react';
 import { openPopups } from '@/lib/popup-hash';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DIALOG_LEFT } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { headImage } from '@/lib/images';
 import { formatNumber, t, type Lang } from '@/lib/i18n';
@@ -63,7 +63,7 @@ function NavMenu({ lang }: { lang: Lang }) {
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="top-0 left-0 h-dvh max-w-72 translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0 p-4 pt-14 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-left data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-left sm:max-w-72"
+          className={cn(DIALOG_LEFT, 'overflow-y-auto')}
           closeLabel={t(lang, 'closeMenu')}
           aria-describedby={undefined}
         >
