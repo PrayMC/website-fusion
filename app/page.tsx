@@ -1,6 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import KitTabs, { PendingIcon } from '@/components/KitTabs';
@@ -27,17 +26,8 @@ type Props = { searchParams: Promise<{ kit?: string; page?: string; player?: str
  */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
-  const head = await headers();
-  // the address the link was shared under, so the card's URL works from wherever the chat app fetches it
-  // the first of each: a chain of proxies lists theirs ("https,http"); a Host no URL can be made of leaves the card's
-  // address relative rather than failing the page
-  const first = (name: string) => head.get(name)?.split(',')[0].trim();
-  let base: URL | undefined;
-  try {
-    base = new URL(`${first('x-forwarded-proto') || 'http'}://${first('x-forwarded-host') || head.get('host')}`);
-  } catch {}
+  // the card's address is relative: app/layout.tsx gives the one the link was shared under
   const page = (title: string, description: string, image: string): Metadata => ({
-    metadataBase: base,
     title,
     description,
     openGraph: { title, description, siteName: SERVER_NAME, images: [{ url: image, width: 1200, height: 630 }] },

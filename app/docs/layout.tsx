@@ -15,7 +15,8 @@ export default async function DocsLayout({ children }: { children: React.ReactNo
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 md:gap-8 md:grid-cols-[14rem_minmax(0,1fr)]">
         <DocsNav label={t(lang, 'rules')} closeLabel={t(lang, 'closeMenu')} />
         <main className="min-w-0 max-w-3xl">
-          <article className="break-words">{children}</article>
+          {/* the documents are written in Korean, whatever language the site around them is in */}
+          <article lang="ko" className="break-words">{children}</article>
         </main>
       </div>
       {/* the top bar's search opens players and matches here as on the board */}

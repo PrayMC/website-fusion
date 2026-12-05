@@ -1,6 +1,21 @@
 import { SERVER_NAME } from '@/lib/utils';
 
-export const metadata = { title: `Rules · ${SERVER_NAME}` };
+export const metadata = {
+  title: `서버 규칙 · ${SERVER_NAME}`,
+  description: `${SERVER_NAME} 서버의 기본 예절, 공정한 플레이, 랭크 매치와 제재 규칙`,
+  openGraph: {
+    title: `서버 규칙 · ${SERVER_NAME}`,
+    description: `${SERVER_NAME} 서버의 기본 예절, 공정한 플레이, 랭크 매치와 제재 규칙`,
+    siteName: SERVER_NAME,
+    images: [{ url: '/og', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `서버 규칙 · ${SERVER_NAME}`,
+    description: `${SERVER_NAME} 서버의 기본 예절, 공정한 플레이, 랭크 매치와 제재 규칙`,
+    images: ['/og'],
+  },
+};
 
 # 서버 규칙
 

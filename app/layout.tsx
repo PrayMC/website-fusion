@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { headers } from 'next/headers';
 import { currentLang } from '@/lib/server-lang';
 import { THEME_COLORS, THEME_KEY } from '@/lib/theme';
 import { SERVER_NAME } from '@/lib/utils';
@@ -13,7 +14,21 @@ const lineSeed = localFont({
   variable: '--font-line-seed',
 });
 
-export const metadata: Metadata = { title: SERVER_NAME };
+/**
+ * The site's title, and the address it's reached under, so the pages' relative card URLs (app/page.tsx, app/docs)
+ * work from wherever a chat app fetches them.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const head = await headers();
+  // the first of each: a chain of proxies lists theirs ("https,http"); a Host no URL can be made of leaves the card's
+  // address relative rather than failing the page
+  const first = (name: string) => head.get(name)?.split(',')[0].trim();
+  let base: URL | undefined;
+  try {
+    base = new URL(`${first('x-forwarded-proto') || 'http'}://${first('x-forwarded-host') || head.get('host')}`);
+  } catch {}
+  return { title: SERVER_NAME, metadataBase: base };
+}
 
 // the saved theme, else the device's, before the first paint, so a dark-mode visitor never sees a white flash; and
 // the browser's bars in its background color. The meta is made here: where React puts one in <head> isn't certain to
