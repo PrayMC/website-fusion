@@ -4,17 +4,20 @@ import { t } from '@/lib/i18n';
 import { currentLang } from '@/lib/server-lang';
 import DocsNav from './DocsNav';
 
-/** The documents written in MDX (app/docs/**\/page.mdx): the site's top bar, a row to move between them, the page as prose. */
+/** The documents written in MDX (app/docs/**\/page.mdx): the site's top bar, a sidebar to move between them, the page as prose. */
 export default async function DocsLayout({ children }: { children: React.ReactNode }) {
   const lang = await currentLang();
 
   return (
     <>
       <TopBar lang={lang} />
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      {/* as wide as the top bar, so the sidebar lines up under its left edge */}
+      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 md:grid-cols-[14rem_minmax(0,1fr)]">
         <DocsNav label={t(lang, 'rules')} />
-        <article>{children}</article>
-      </main>
+        <main className="min-w-0 max-w-3xl">
+          <article>{children}</article>
+        </main>
+      </div>
       {/* the top bar's search opens players and matches here as on the board */}
       <Popups lang={lang} />
     </>
